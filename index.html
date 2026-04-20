@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ResumeRoast™ — Your CV Needs Therapy</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --white:#fafafa;--paper:#f5f3ef;--corp-blue:#2962FF;--red:#D32F2F;--red-light:rgba(211,47,47,0.1);
+            --ink:#1a1a1a;--gray:#777;--gold:#C9A84C;--dark:#111;
+            --fc:'IBM Plex Sans',sans-serif;--fr:'Caveat',cursive;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--fc);}
+
+        /* Paper texture */
+        .paper-bg{position:fixed;inset:0;z-index:0;background:var(--paper);background-image:url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");}
+
+        .page{position:fixed;inset:0;display:none;flex-direction:column;z-index:10;overflow-y:auto;overflow-x:hidden;}
+        .page.active{display:flex;}
+
+        /* ===== PAGE 1 ===== */
+        #p1{align-items:center;justify-content:center;padding:40px 20px;}
+
+        .fake-resume{
+            width:100%;max-width:550px;background:#fff;padding:40px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.08);position:relative;z-index:5;
+        }
+        .fr-header{text-align:center;margin-bottom:20px;border-bottom:2px solid #eee;padding-bottom:15px;}
+        .fr-name{font-size:1.8rem;font-weight:700;letter-spacing:1px;}
+        .fr-sub{font-size:0.85rem;color:var(--gray);margin-top:3px;}
+        .fr-section{font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--corp-blue);margin:20px 0 10px;border-bottom:1px solid #eee;padding-bottom:5px;}
+
+        .buzz-line{
+            font-size:1rem;color:#444;padding:5px 0;position:relative;line-height:1.6;
+        }
+        .buzz-line::before{content:'• ';color:var(--corp-blue);}
+
+        .slash{
+            position:absolute;left:-5px;right:-5px;top:50%;height:3px;
+            background:var(--red);transform:rotate(-1deg);transform-origin:left;
+            opacity:0;
+        }
+        .buzz-line.slashed .slash{animation:slashIn 0.3s ease-out forwards;}
+        @keyframes slashIn{to{opacity:0.8}}
+
+        .p1-text{
+            font-family:var(--fr);font-size:2rem;color:var(--red);text-align:center;
+            margin-top:30px;opacity:0;transition:opacity 1s;
+        }
+        .p1-text.visible{opacity:1;}
+
+        .stamp-btn{
+            margin-top:25px;padding:16px 35px;background:var(--red);color:#fff;
+            font-family:var(--fc);font-size:0.9rem;font-weight:600;letter-spacing:3px;
+            text-transform:uppercase;border:none;cursor:pointer;transition:0.3s;
+            opacity:0;
+        }
+        .stamp-btn.visible{opacity:1;}
+        .stamp-btn:hover{background:#b71c1c;transform:scale(0.97);box-shadow:0 8px 20px rgba(211,47,47,0.3);}
+        .stamp-btn:active{transform:scale(0.93);}
+
+        /* ===== PAGE 2 ===== */
+        #p2{align-items:center;padding:50px 20px;justify-content:flex-start;}
+
+        .portal-header{
+            font-size:0.7rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+            color:var(--gray);margin-bottom:5px;
+        }
+        .portal-title{font-size:1.8rem;font-weight:300;margin-bottom:30px;text-align:center;}
+        .portal-title span{color:var(--red);font-weight:700;}
+
+        .submit-card{
+            width:100%;max-width:650px;background:#fff;padding:30px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.06);
+        }
+
+        .res-area{
+            width:100%;min-height:150px;background:#fafafa;border:1px solid #eee;
+            padding:20px;font-family:var(--fc);font-size:1rem;color:var(--ink);
+            outline:none;resize:none;line-height:1.7;transition:0.3s;
+        }
+        .res-area:focus{border-color:var(--corp-blue);box-shadow:0 0 0 3px rgba(41,98,255,0.1);}
+        .res-area::placeholder{color:#ccc;}
+
+        .intensity-row{display:flex;gap:15px;margin:25px 0;justify-content:center;flex-wrap:wrap;}
+        .int-opt{
+            display:flex;flex-direction:column;align-items:center;gap:8px;
+            padding:15px 25px;border:2px solid #eee;cursor:pointer;transition:0.3s;
+            min-width:100px;
+        }
+        .int-opt:hover{border-color:var(--corp-blue);}
+        .int-opt.active{border-color:var(--red);background:var(--red-light);}
+        .int-icon{font-size:2rem;}
+        .int-label{font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gray);}
+
+        .corp-btn{
+            width:100%;padding:16px;background:var(--corp-blue);color:#fff;border:none;
+            font-family:var(--fc);font-size:0.9rem;font-weight:600;letter-spacing:3px;
+            text-transform:uppercase;cursor:pointer;transition:0.3s;
+        }
+        .corp-btn:hover{background:#1a47b8;box-shadow:0 8px 20px rgba(41,98,255,0.2);}
+
+        .loading-strip{
+            margin-top:15px;font-size:0.85rem;color:var(--gray);display:none;text-align:center;
+            font-style:italic;
+        }
+        .prog-bar{width:100%;height:4px;background:#eee;margin-top:10px;overflow:hidden;display:none;}
+        .prog-fill{height:100%;background:var(--corp-blue);width:0;transition:width 0.4s;}
+
+        /* ===== PAGE 3 ===== */
+        #p3{padding:30px 15px;align-items:center;overflow-y:auto;}
+
+        .split-view{display:flex;gap:0;width:100%;max-width:900px;position:relative;min-height:400px;}
+        @media(max-width:700px){.split-view{flex-direction:column;}}
+
+        .rip-line{
+            position:absolute;left:50%;top:0;bottom:0;width:4px;z-index:20;
+            background:repeating-linear-gradient(to bottom,var(--paper) 0px,var(--paper) 8px,transparent 8px,transparent 16px);
+        }
+        @media(max-width:700px){.rip-line{display:none;}}
+
+        .roast-card,.glow-card{
+            flex:1;padding:30px;position:relative;
+            opacity:0;transition:all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .roast-card{
+            background:#fff8f8;border:1px solid rgba(211,47,47,0.1);
+            transform:translateX(-40px);
+        }
+        .roast-card.show{opacity:1;transform:translateX(0);}
+
+        .glow-card{
+            background:var(--dark);color:#fff;
+            transform:translateX(40px);
+        }
+        .glow-card.show{opacity:1;transform:translateX(0);}
+
+        .card-tag{
+            font-size:0.65rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+            margin-bottom:15px;
+        }
+        .card-tag.red{color:var(--red);}
+        .card-tag.gold{color:var(--gold);}
+
+        .roast-text{
+            font-family:var(--fr);font-size:1.6rem;color:var(--red);line-height:1.5;
+            transform:rotate(-0.5deg);
+        }
+
+        .glow-original{
+            font-size:0.9rem;color:#555;margin-bottom:15px;padding-bottom:15px;
+            border-bottom:1px solid #333;font-style:italic;
+        }
+        .glow-rewrite{
+            font-size:1.2rem;color:var(--gold);line-height:1.7;font-weight:500;
+        }
+
+        .p3-center{
+            display:flex;gap:15px;margin-top:25px;flex-wrap:wrap;justify-content:center;
+            padding-bottom:30px;
+        }
+        .p3-btn{
+            padding:14px 25px;font-family:var(--fc);font-size:0.75rem;font-weight:600;
+            letter-spacing:2px;text-transform:uppercase;border:1px solid #ddd;
+            background:#fff;color:var(--ink);cursor:pointer;transition:0.3s;
+        }
+        .p3-btn:hover{border-color:var(--corp-blue);color:var(--corp-blue);}
+        .p3-btn.fill{background:var(--corp-blue);color:#fff;border-color:var(--corp-blue);}
+        .p3-btn.red{background:var(--red);color:#fff;border-color:var(--red);}
+
+        .nominate-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:0.8rem;color:var(--gray);}
+        .nominate-row input{accent-color:var(--red);}
+
+        /* ===== PAGE 4 ===== */
+        #p4{align-items:center;padding:50px 20px;overflow-y:auto;}
+
+        .p4-title{font-size:2rem;font-weight:300;text-align:center;margin-bottom:5px;}
+        .p4-sub{font-size:0.85rem;color:var(--gray);text-align:center;margin-bottom:30px;}
+
+        .shame-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;width:100%;max-width:900px;}
+
+        .shame-card{
+            background:#fff;padding:25px;box-shadow:0 4px 15px rgba(0,0,0,0.04);
+            border-left:4px solid var(--red);transition:0.3s;
+        }
+        .shame-card:hover{box-shadow:0 8px 25px rgba(0,0,0,0.08);transform:translateY(-3px);}
+        .shame-original{font-family:var(--fc);font-size:1rem;color:#333;margin-bottom:12px;font-style:italic;}
+        .shame-roast{font-family:var(--fr);font-size:1.3rem;color:var(--red);margin-bottom:12px;}
+        .shame-vote{
+            display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+            border:1px solid #eee;font-size:0.8rem;color:var(--gray);cursor:pointer;
+            transition:0.2s;
+        }
+        .shame-vote:hover{border-color:var(--red);color:var(--red);}
+        .shame-vote.voted{border-color:var(--red);color:var(--red);background:var(--red-light);}
+
+        .glowup-section{margin-top:40px;width:100%;max-width:900px;}
+        .glowup-title{font-size:0.7rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:15px;text-align:center;}
+        .glowup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;}
+        .glowup-card{display:flex;gap:0;background:#fff;box-shadow:0 4px 15px rgba(0,0,0,0.04);overflow:hidden;}
+        .glowup-before,.glowup-after{flex:1;padding:20px;}
+        .glowup-before{background:#fff8f8;border-right:2px dashed #eee;}
+        .glowup-after{background:var(--dark);color:var(--gold);}
+        .glowup-tag{font-size:0.6rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+
+        .back-btn{margin-top:30px;padding:14px 30px;border:1px solid #ddd;background:#fff;color:var(--ink);font-family:var(--fc);font-size:0.8rem;cursor:pointer;transition:0.3s;letter-spacing:2px;}
+        .back-btn:hover{border-color:var(--corp-blue);color:var(--corp-blue);}
+    </style>
+</head>
+<body>
+
+<div class="paper-bg"></div>
+
+<!-- P1 HOOK -->
+<div class="page active" id="p1">
+    <div class="fake-resume" id="fake-res">
+        <div class="fr-header">
+            <div class="fr-name">John Q. Generic</div>
+            <div class="fr-sub">Professional Professional · john@email.com</div>
+        </div>
+        <div class="fr-section">Experience</div>
+        <div class="buzz-line" id="bz1">Synergistic team player with cross-functional excellence<div class="slash"></div></div>
+        <div class="buzz-line" id="bz2">Results-oriented self-starter driven by passion<div class="slash"></div></div>
+        <div class="buzz-line" id="bz3">Passionate about excellence in dynamic environments<div class="slash"></div></div>
+        <div class="buzz-line" id="bz4">Leveraged best practices to maximize stakeholder value<div class="slash"></div></div>
+    </div>
+
+    <div class="p1-text" id="p1-txt">Your résumé is lying. We both know it.</div>
+    <button class="stamp-btn" id="btn-start">Submit For Roasting</button>
+</div>
+
+<!-- P2 SUBMISSION -->
+<div class="page" id="p2">
+    <div class="portal-header">Resume Submission Portal v666.0</div>
+    <div class="portal-title">Time to face the <span>truth.</span></div>
+
+    <div class="submit-card">
+        <textarea class="res-area" id="inp-resume" placeholder="Paste your resume bullet point here...&#10;&#10;e.g. 'Spearheaded cross-functional initiatives to drive synergistic growth across multiple verticals while maintaining stakeholder alignment'"
+        ></textarea>
+
+        <div class="intensity-row" id="int-row">
+            <div class="int-opt" data-level="kind">
+                <div class="int-icon">👔</div>
+                <div class="int-label">Kind</div>
+            </div>
+            <div class="int-opt active" data-level="honest">
+                <div class="int-icon">🔥</div>
+                <div class="int-label">Honest</div>
+            </div>
+            <div class="int-opt" data-level="brutal">
+                <div class="int-icon">💀</div>
+                <div class="int-label">Brutal</div>
+            </div>
+        </div>
+
+        <button class="corp-btn" id="btn-submit">Submit For Review</button>
+        <div class="prog-bar" id="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="loading-strip" id="load-text"></div>
+    </div>
+</div>
+
+<!-- P3 RESULTS -->
+<div class="page" id="p3">
+    <div class="split-view">
+        <div class="roast-card" id="roast-card">
+            <div class="card-tag red">The Roast</div>
+            <div class="roast-text" id="roast-text"></div>
+        </div>
+        <div class="rip-line"></div>
+        <div class="glow-card" id="glow-card">
+            <div class="card-tag gold">The Glow-Up</div>
+            <div class="glow-original" id="glow-orig"></div>
+            <div class="glow-rewrite" id="glow-rewrite"></div>
+        </div>
+    </div>
+
+    <div class="p3-center">
+        <button class="p3-btn red" onclick="goTo('p2')">Roast Another</button>
+        <button class="p3-btn fill" id="btn-dl-roast">Download Roast Card</button>
+        <button class="p3-btn" onclick="goTo('p4')">Hall of Shame</button>
+    </div>
+    <label class="nominate-row"><input type="checkbox" id="chk-nominate" checked> Nominate to Hall of Shame (anonymous)</label>
+</div>
+
+<!-- P4 COMMUNITY -->
+<div class="page" id="p4">
+    <div class="p4-title">Hall of Shame</div>
+    <div class="p4-sub">The worst résumé lines in human history, roasted for eternity.</div>
+
+    <div class="shame-grid" id="shame-grid"></div>
+
+    <div class="glowup-section">
+        <div class="glowup-title">✨ Best Glow-Ups</div>
+        <div class="glowup-grid" id="glowup-grid"></div>
+    </div>
+
+    <button class="back-btn" onclick="goTo('p2')">← Submit Your Own</button>
+</div>
+
+<script>
+// ===== AUDIO =====
+let aC;
+function iA(){if(!aC)aC=new(window.AudioContext||window.webkitAudioContext)();if(aC.state==='suspended')aC.resume();}
+
+function playElevator(){
+    if(!aC)return;const t=aC.currentTime;
+    const notes=[261.63,293.66,329.63,349.23,392.0,349.23,329.63,293.66];
+    notes.forEach((f,i)=>{
+        const o=aC.createOscillator(),g=aC.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0,t+i*0.4);g.gain.linearRampToValueAtTime(0.05,t+i*0.4+0.05);
+        g.gain.linearRampToValueAtTime(0.03,t+i*0.4+0.35);g.gain.linearRampToValueAtTime(0,t+i*0.4+0.4);
+        o.connect(g);g.connect(aC.destination);o.start(t+i*0.4);o.stop(t+i*0.4+0.4);
+    });
+}
+function playStamp(){
+    if(!aC)return;const t=aC.currentTime;
+    const o=aC.createOscillator(),g=aC.createGain();
+    o.type='sine';o.frequency.setValueAtTime(100,t);o.frequency.exponentialRampToValueAtTime(40,t+0.15);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+    o.connect(g);g.connect(aC.destination);o.start(t);o.stop(t+0.2);
+}
+function playSlash(){
+    if(!aC)return;const t=aC.currentTime;
+    const o=aC.createOscillator(),g=aC.createGain();
+    o.type='sawtooth';o.frequency.value=150;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.08,t+0.01);g.gain.linearRampToValueAtTime(0,t+0.08);
+    o.connect(g);g.connect(aC.destination);o.start(t);o.stop(t+0.08);
+}
+
+// ===== NAV =====
+function goTo(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id==='p4')renderCommunity();
+}
+
+// ===== P1 HOOK =====
+const buzzIds=['bz1','bz2','bz3','bz4'];
+buzzIds.forEach((id,i)=>{
+    setTimeout(()=>{
+        iA();playSlash();
+        document.getElementById(id).classList.add('slashed');
+    },1500+i*800);
+});
+setTimeout(()=>document.getElementById('p1-txt').classList.add('visible'),5000);
+setTimeout(()=>document.getElementById('btn-start').classList.add('visible'),6500);
+
+document.getElementById('btn-start').addEventListener('click',()=>{iA();playStamp();playElevator();goTo('p2');});
+
+// ===== P2 =====
+let intensity='honest';
+document.querySelectorAll('.int-opt').forEach(o=>{
+    o.addEventListener('click',function(){
+        iA();playStamp();
+        document.querySelectorAll('.int-opt').forEach(x=>x.classList.remove('active'));
+        this.classList.add('active');
+        intensity=this.dataset.level;
+    });
+});
+
+const CORP_LOADING=['Locating synergies...','Quantifying buzzwords...','Cross-referencing LinkedIn lies...','Consulting HR oracles...','Preparing assessment...'];
+
+document.getElementById('btn-submit').addEventListener('click',()=>{
+    iA();
+    const resume=document.getElementById('inp-resume').value.trim();
+    if(!resume){document.getElementById('inp-resume').style.borderColor='var(--red)';return;}
+
+    const progBar=document.getElementById('prog-bar');
+    const progFill=document.getElementById('prog-fill');
+    const loadText=document.getElementById('load-text');
+    progBar.style.display='block';loadText.style.display='block';
+    progFill.style.width='0';
+
+    let step=0;
+    const iv=setInterval(()=>{
+        step++;
+        progFill.style.width=(step*20)+'%';
+        loadText.textContent=CORP_LOADING[Math.min(step-1,CORP_LOADING.length-1)];
+        playStamp();
+        if(step>=5){
+            clearInterval(iv);
+            setTimeout(()=>{
+                progBar.style.display='none';loadText.style.display='none';
+                generateRoast(resume);
+            },500);
+        }
+    },600);
+});
+
+// ===== ROAST ENGINE =====
+const ROASTS={
+    kind:[
+        "This is... almost a sentence. Points for trying.",
+        "Very creative use of corporate jargon. Your thesaurus is doing heavy lifting.",
+        "Technically not a lie if nobody understands what it means.",
+        "This would sound great at a meeting where no one is listening."
+    ],
+    honest:[
+        "This says absolutely nothing. It's the résumé equivalent of elevator music.",
+        "I've read fortune cookies with more specific accomplishments.",
+        "You basically wrote 'I did stuff at a place for some time.' Riveting.",
+        "If buzzword density was a skill, you'd be overqualified.",
+        "This could literally describe any human who has ever held a job.",
+        "You used 40 words to say 'I showed up to work.' Impressive, in a terrible way."
+    ],
+    brutal:[
+        "This is the written equivalent of a firm handshake from someone with sweaty palms.",
+        "I've seen more substance in a LinkedIn 'Grateful to announce' post.",
+        "Did you generate this with a corporate BS bingo card? Be honest.",
+        "This résumé line has the personality of a default Windows wallpaper.",
+        "Whoever wrote this should be arrested for crimes against the English language.",
+        "Delete this. Not the line. The entire résumé. Start farming."
+    ]
+};
+
+const GLOWUPS=[
+    "Led a 12-person cross-team initiative that reduced client onboarding time by 35%, saving $240K annually in operational costs.",
+    "Built and shipped 3 user-facing features in 8 weeks, directly increasing DAU by 18% (tracked via Mixpanel).",
+    "Redesigned the internal review workflow, cutting average approval time from 5 days to 6 hours across 200+ monthly requests.",
+    "Grew organic social engagement by 140% in 6 months by implementing a data-driven content calendar and A/B testing framework.",
+    "Migrated legacy codebase to modern stack (React + TypeScript), reducing page load times by 60% and eliminating 400+ linting errors.",
+    "Negotiated and closed 3 enterprise contracts worth $1.2M combined in Q3, exceeding quota by 45%."
+];
+
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+function generateRoast(resume){
+    const roast=pick(ROASTS[intensity]);
+    const glow=pick(GLOWUPS);
+
+    document.getElementById('roast-text').textContent=roast;
+    document.getElementById('glow-orig').textContent=`"${resume.substring(0,120)}${resume.length>120?'...':''}"`;
+    document.getElementById('glow-rewrite').textContent=glow;
+
+    const rc=document.getElementById('roast-card');
+    const gc=document.getElementById('glow-card');
+    rc.classList.remove('show');gc.classList.remove('show');
+
+    goTo('p3');
+    playElevator();
+
+    setTimeout(()=>rc.classList.add('show'),300);
+    setTimeout(()=>gc.classList.add('show'),700);
+
+    if(document.getElementById('chk-nominate').checked){
+        shameData.push({orig:resume.substring(0,80),roast:roast,votes:0});
+        glowData.push({before:resume.substring(0,60),after:glow.substring(0,80)});
+    }
+}
+
+// Download
+document.getElementById('btn-dl-roast').addEventListener('click',()=>{
+    const txt=`═══ RESUME ROAST CARD ═══\n\nORIGINAL:\n"${document.getElementById('glow-orig').textContent}"\n\nTHE ROAST:\n${document.getElementById('roast-text').textContent}\n\nTHE GLOW-UP:\n${document.getElementById('glow-rewrite').textContent}\n\n— ResumeRoast™ · VishwaNova 2026`;
+    const b=new Blob([txt],{type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='resume_roast.txt';a.click();
+});
+
+// ===== P4 COMMUNITY =====
+let shameData=[
+    {orig:"Leveraged synergies to maximize cross-functional stakeholder alignment",roast:"This is the written equivalent of a firm handshake from someone with sweaty palms.",votes:42},
+    {orig:"Passionate self-starter with a proven track record of excellence",roast:"You basically wrote 'I exist and I have a job.' Nobel Prize incoming.",votes:38},
+    {orig:"Dynamic team player in fast-paced environment",roast:"Translated: 'I sit in an open office and nobody hates me yet.'",votes:31},
+    {orig:"Utilized best-in-class methodologies to drive innovation",roast:"I've seen more innovation in a microwave instruction manual.",votes:27},
+    {orig:"Thought leader in the digital transformation space",roast:"You changed the company WiFi password once. Calm down.",votes:56},
+    {orig:"Managed multiple stakeholders across diverse verticals",roast:"You emailed three people. That's called 'having a job.'",votes:44},
+];
+
+let glowData=[
+    {before:"Helped with marketing stuff",after:"Grew inbound leads by 65% through SEO optimization and targeted content strategy"},
+    {before:"Good at talking to people",after:"Closed $800K in new business via consultative selling across 15 enterprise accounts"},
+];
+
+function renderCommunity(){
+    const grid=document.getElementById('shame-grid');
+    grid.innerHTML='';
+    shameData.sort((a,b)=>b.votes-a.votes).forEach((item,idx)=>{
+        const card=document.createElement('div');
+        card.className='shame-card';
+        card.innerHTML=`
+            <div class="shame-original">"${item.orig}"</div>
+            <div class="shame-roast">${item.roast}</div>
+            <div class="shame-vote" data-idx="${idx}">💀 ${item.votes}</div>
+        `;
+        card.querySelector('.shame-vote').addEventListener('click',function(){
+            if(this.classList.contains('voted'))return;
+            this.classList.add('voted');
+            item.votes++;this.textContent='💀 '+item.votes;
+            iA();playSlash();
+        });
+        grid.appendChild(card);
+    });
+
+    const gGrid=document.getElementById('glowup-grid');
+    gGrid.innerHTML='';
+    glowData.forEach(item=>{
+        const card=document.createElement('div');
+        card.className='glowup-card';
+        card.innerHTML=`
+            <div class="glowup-before"><div class="glowup-tag" style="color:var(--red)">Before</div><div style="font-style:italic;color:#666;">"${item.before}"</div></div>
+            <div class="glowup-after"><div class="glowup-tag" style="color:var(--gold)">After</div><div style="color:var(--gold)">"${item.after}"</div></div>
+        `;
+        gGrid.appendChild(card);
+    });
+}
+renderCommunity();
+</script>
+</body>
+</html>
